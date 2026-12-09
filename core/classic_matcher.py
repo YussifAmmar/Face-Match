@@ -1,15 +1,3 @@
-"""Face matching with classic image processing only, no deep learning.
-
-  find the face  -> Haar cascade (Viola-Jones)
-  straighten it  -> find both eyes with another Haar cascade and rotate so they are level
-  describe it    -> LBP (Local Binary Patterns) histograms on an 8x8 grid
-  compare        -> chi-square distance between the two histograms
-
-It is here as an option to compare against the deep learning method.
-It works on easy photos but is much less reliable with different lighting,
-head angles, glasses or age, because LBP describes texture, not identity.
-"""
-
 import math
 
 import cv2
