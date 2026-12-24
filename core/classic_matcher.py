@@ -60,13 +60,19 @@ class ClassicMatcher:
         # CLAHE evens out lighting in small tiles, which works better on faces than equalizeHist
         self.clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(4, 4))
 
-    def find_face(self, image):
+    def find_faces(self, image):
+        """Find every face in the photo, biggest first."""
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         faces = self.face_finder.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30))
         if len(faces) == 0:
             raise FaceError("No face found. Try a clear, front-facing photo.")
 
-        x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
+        faces = sorted(faces, key=lambda f: f[2] * f[3], reverse=True)
+        return [self.make_face(gray, box) for box in faces]
+
+    def make_face(self, gray, box):
+        """Straighten and cut out one detected face, then describe it."""
+        x, y, w, h = box
         eyes = self.find_eyes(gray[y:y + h, x:x + w])
         eyes = [(x + ex, y + ey) for ex, ey in eyes]  # face coordinates -> photo coordinates
 
@@ -87,7 +93,6 @@ class ClassicMatcher:
             landmarks=eyes,
             # Also keep the mirrored face: selfie cameras often flip the photo
             feature=np.stack([describe(face), describe(cv2.flip(face, 1))]),
-            faces_in_photo=len(faces),
             crop=face,  # 96x96 gray
         )
 

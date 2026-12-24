@@ -11,7 +11,8 @@ from core.errors import FaceError
 from core.face_matcher import FaceMatcher, MatchResult
 from core.image_loader import load_image
 
-PHOTOS = sorted((Path(__file__).parent / "data").glob("*.*"))
+DATA = Path(__file__).parent / "data"
+PHOTOS = sorted(DATA.glob("*.*"))
 
 
 # Every test that uses `matcher` runs twice: once per method
@@ -67,13 +68,29 @@ def test_result_label(score, label):
 
 
 def test_crop_is_kept(matcher):
-    face = matcher.find_face(load_image(PHOTOS[0]))
+    face = matcher.find_faces(load_image(PHOTOS[0]))[0]
     assert face.crop.shape[:2] in [(112, 112), (96, 96)]
 
 
 def test_no_face(matcher):
     with pytest.raises(FaceError):
-        matcher.find_face(np.full((300, 300, 3), 127, np.uint8))
+        matcher.find_faces(np.full((300, 300, 3), 127, np.uint8))
+
+
+def test_every_face_is_found(matcher):
+    # Two different people side by side in one photo
+    astronaut = load_image(DATA / "astronaut_1.png")
+    hopper = load_image(DATA / "hopper_1.jpg")[:512]
+    faces = matcher.find_faces(np.hstack([astronaut, hopper]))
+
+    sizes = [f.box[2] * f.box[3] for f in faces]
+    assert sizes == sorted(sizes, reverse=True)
+
+    # Each face must carry its own features, not the biggest face's
+    left = next(f for f in faces if f.box[0] < 512)
+    right = next(f for f in faces if f.box[0] >= 512)
+    other_photo = matcher.find_faces(load_image(DATA / "hopper_3.jpg"))[0]
+    assert matcher.compare(right, other_photo).score > matcher.compare(left, other_photo).score
 
 
 # Photos in tests/data are named <person>_<n>, e.g. hopper_1.jpg.
@@ -82,7 +99,7 @@ def test_no_face(matcher):
 # says little about real photos. The deep learning threshold comes from OpenCV.
 @pytest.mark.parametrize("a, b", list(combinations(PHOTOS, 2)), ids=lambda p: p.stem)
 def test_photo_pairs(matcher, a, b):
-    face1 = matcher.find_face(load_image(a))
-    face2 = matcher.find_face(load_image(b))
+    face1 = matcher.find_faces(load_image(a))[0]
+    face2 = matcher.find_faces(load_image(b))[0]
     same_person = a.stem.split("_")[0] == b.stem.split("_")[0]
     assert matcher.compare(face1, face2).is_match == same_person

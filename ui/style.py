@@ -2,6 +2,7 @@ GREEN = "#1e8e3e"
 RED = "#d93025"
 GRAY = "#5f6368"
 AMBER = "#e37400"
+BLUE = "#1a73e8"
 
 STYLESHEET = """
 QMainWindow, QWidget#central, QDialog { background: #f5f7fa; }

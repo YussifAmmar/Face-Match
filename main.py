@@ -14,7 +14,7 @@ def main():
 
     # Create the matchers once here and hand them to the window,
     # so the window never needs to know where the models or settings come from.
-    # Both have the same two methods, find_face() and compare(), so the window can use either.
+    # Both have the same two methods, find_faces() and compare(), so the window can use either.
     try:
         matchers = {
             "Deep learning (YuNet + SFace)": FaceMatcher(

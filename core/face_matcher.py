@@ -11,7 +11,6 @@ class Face:
     box: tuple  # x, y, width, height
     landmarks: list  # 5 (x, y) points: eyes, nose tip, mouth corners
     feature: np.ndarray  # 128 numbers that describe the face
-    faces_in_photo: int
     crop: np.ndarray  # the cut-out face the method actually looked at (shown in the details window)
 
 
@@ -40,8 +39,8 @@ class FaceMatcher:
         self.threshold = threshold
         self.margin = margin
 
-    def find_face(self, image):
-        """Find the biggest face in the photo and compute its feature vector."""
+    def find_faces(self, image):
+        """Find every face in the photo, biggest first."""
         h, w = image.shape[:2]
         self.detector.setInputSize((w, h))
         _, rows = self.detector.detect(image)
@@ -49,13 +48,16 @@ class FaceMatcher:
             raise FaceError("No face found. Try a clear, front-facing photo.")
 
         # Each row from YuNet is: x, y, w, h, then 5 landmark points (x, y), then the score
-        row = max(rows, key=lambda r: r[2] * r[3])
+        rows = sorted(rows, key=lambda r: r[2] * r[3], reverse=True)
+        return [self.make_face(image, row) for row in rows]
+
+    def make_face(self, image, row):
+        """Cut out one detected face and compute its feature vector."""
         aligned = self.recognizer.alignCrop(image, row)
         return Face(
             box=tuple(int(v) for v in row[:4]),
             landmarks=[(int(row[i]), int(row[i + 1])) for i in range(4, 14, 2)],
             feature=self.recognizer.feature(aligned),
-            faces_in_photo=len(rows),
             crop=aligned,  # 112x112, rotated so the eyes are level
         )
 

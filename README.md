@@ -14,6 +14,7 @@ A small desktop app that compares two face photos and tells you if they are the 
 Everything runs offline on your computer.
 
 Pick Face 1, pick Face 2 (or take it with the camera), choose method ( AI || Classic Image-Processing ), press **Compare**.
+If a photo has several faces, click the one you want (the biggest is selected at first).
 After comparing, the small **Details ›** link on the right opens the details window.
 
 ## Setup
@@ -33,7 +34,7 @@ You can click a panel or drag a photo onto it. `Ctrl+1` / `Ctrl+2` open the file
 
 The face models are in the `models` folder:
 
-- **YuNet** finds the faces in each photo (if there are several, the biggest one is used).
+- **YuNet** finds the faces in each photo (if there are several, you click the one to compare).
 - **SFace** turns the face into a 128-number feature vector.
 
 The two vectors are compared with cosine similarity. A score of **0.363** or more counts as a match
@@ -99,7 +100,7 @@ This means the logic can be tested without opening a window.
   core/face_matcher or core/classic_matcher  ◄── both created once in main.py from config.py
 ```
 
-Both matchers have the same two methods, `find_face(image)` and `compare(face1, face2)`, so the
+Both matchers have the same two methods, `find_faces(image)` and `compare(face1, face2)`, so the
 window can use either one without knowing which it has. -->
 
 <!-- ## Tests
